@@ -23,9 +23,9 @@ class FlxAnimation(FlxBaseAnimation):
   def frameRate(self, value):
     self._frameRate = value
     
-  ＠property
+  @property
   def curFrame(self):
-    return self._frameRate
+    return self._curFrame
     
   @curFrame.setter
   def curFrame(self, value):
@@ -39,16 +39,33 @@ class FlxAnimation(FlxBaseAnimation):
   def finished(self):
     return self._finished
 
-  def destroy() :
-    frames = None
-    name = None
+  def destroy(self) :
+    self.frames = None
+    self.name = None
     super().destroy()
   
   def play(self, Force: bool = False, Reversed: bool = False, Frame: int = 0) -> None:
-    if (!Force && !finished && reversed == Reversed):
-      paused = False
+    if (not Force and not finished and reversed == Reversed):
+      self.paused = False
       return
-    reversed = Reversed
-    paused = False
-    _frameTimer = 0
-    finished = frameDuration == 0
+    self.reversed = Reversed
+    self.paused = False
+    self._frameTimer = 0
+    self.finished = frameDuration == 0
+    maxFrameIndex: int = self.numFrames - 1
+    if (Frame < 0):
+      self.curFrame = FlxG.random.int(0, maxFrameIndex)
+    else:
+      if (Frame > self.maxFrameIndex):
+        Frame = maxFrameIndex
+      if (self.reversed):
+        Frame = (maxFrameIndex - Frame)
+      self.curFrame = Frame
+    if (self.finished):
+      self.parent.fireFinishCallback(name)
+
+  def restart(self):
+    play(self, True, reversed)
+
+  def stop(self)
+  
