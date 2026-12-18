@@ -67,5 +67,34 @@ class FlxAnimation(FlxBaseAnimation):
   def restart(self):
     play(self, True, reversed)
 
-  def stop(self)
+  def stop(self):
+    self._finished = True
+    self.paused = True
   
+  def reset(self):
+    stop(self)
+    self._curFrame = (self._numFrames - 1) if self._reversed else 0
+
+  def finish(self):
+    stop()
+    self._curFrame = 0 if self._reversed else (self._numFrames - 1)
+  
+  def pause():
+    self.paused = True
+  
+  def resume():
+    self.paused = False
+  
+  def reversed():
+    self._reversed = not self._reversed
+  
+  def update(elapsed: flaot):
+    curFrameDuration = getCurrentFrameDuratio()
+    if (curFrameDuration == 0 or finished or paused):
+      return
+    self._frameTimer += elapsed * timeScale
+    while (self._frameTimer > curFrameDuration and not finished):
+      self._frameTimer -= curFrameDuration
+      if (reversed):
+        if (looped and curFrame == loopPoint):
+          self._curFrame = self._numFrame - 1
