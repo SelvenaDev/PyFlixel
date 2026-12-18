@@ -14,14 +14,18 @@ class FlxAnimation(FlxBaseAnimation):
     self.flipY = False
     self.timeScale = 1.0
     self._frameTimer = 0
+    self_.numFrames = 0
+    super().__init__(parent, name)
 
   @property
   def frameRate(self):
-    return self._frameRate
+    return self.frameRate
 
   @frameRate.setter
-  def frameRate(self, value):
+  def frameRate(self, value: float):
     self._frameRate = value
+    self.frame_duration = (1.0 / value if value > 0 else 0)
+    return value;
     
   @property
   def curFrame(self):
@@ -29,11 +33,13 @@ class FlxAnimation(FlxBaseAnimation):
     
   @curFrame.setter
   def curFrame(self, value):
-    self._curFrame = value
+    maxFrameIndex = self._numFrames - 1
+    temp_frame = (maxFrameIndex - frame) if reversed else frame
+    
   
   @property
   def numFrames(self):
-    return len(self.frames)
+    return self
   
   @property
   def finished(self):
@@ -79,17 +85,17 @@ class FlxAnimation(FlxBaseAnimation):
     stop()
     self._curFrame = 0 if self._reversed else (self._numFrames - 1)
   
-  def pause():
+  def pause(self):
     self.paused = True
   
-  def resume():
+  def resume(self):
     self.paused = False
   
-  def reversed():
+  def reversed(self):
     self._reversed = not self._reversed
   
-  def update(elapsed: flaot):
-    curFrameDuration = getCurrentFrameDuratio()
+  def update(self, elapsed: flaot):
+    curFrameDuration = getCurrentFrameDuration()
     if (curFrameDuration == 0 or finished or paused):
       return
     self._frameTimer += elapsed * timeScale
@@ -98,3 +104,22 @@ class FlxAnimation(FlxBaseAnimation):
       if (reversed):
         if (looped and curFrame == loopPoint):
           self._curFrame = self._numFrame - 1
+          parent.fireLoopCallback(name)
+        else:
+          self._curFrame -= 1
+      else:
+        if (self.looped and self._curFrame == self._numFrames - 1):
+          self._curFrame = self.loopPoint
+          parent.fireLoopCallback(name)
+        else:
+          self._curFrame += 1
+      if (finished):
+        break
+      curFrameDuration = getCurrentFrameDuration()
+  def getCurrentFrameDuration(self):
+    cur_frame_duration = self.parent.get_frame_duration(
+    self.frames[self.cur_frame]
+    )
+    return cur_frame_duration if cur_frame_duration > 0 else self.frame_duration
+  def clone(self, newParent: FlxAnimationController) -> FlxAnimationController:
+    return FlxAnimation(newParent, self.name, self.frames, self.frameRate, self.looped, self.flipX, self.flipY)
