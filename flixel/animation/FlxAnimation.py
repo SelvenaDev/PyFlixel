@@ -38,5 +38,17 @@ class FlxAnimation(FlxBaseAnimation):
   @property
   def finished(self):
     return self._finished
+
+  def destroy() :
+    frames = None
+    name = None
+    super().destroy()
   
-  def play()
+  def play(self, Force: bool = False, Reversed: bool = False, Frame: int = 0) -> None:
+    if (!Force && !finished && reversed == Reversed):
+      paused = False
+      return
+    reversed = Reversed
+    paused = False
+    _frameTimer = 0
+    finished = frameDuration == 0
